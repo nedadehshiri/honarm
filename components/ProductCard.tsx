@@ -1,0 +1,37 @@
+'use client';
+import Image from 'next/image';
+import Link from 'next/link';
+import { motion } from 'motion/react';
+import { useCart } from '../lib/cart';
+import { finalPrice, toman, type Product } from '../lib/products';
+
+export default function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
+  const add = useCart((s) => s.add);
+  const say = useCart((s) => s.say);
+  const price = finalPrice(p);
+  const hover = p.images[1];
+  const sizes = '(max-width:820px) 50vw, 25vw';
+  return (
+    <motion.article
+      className="card in" layout
+      initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }}
+      transition={{ duration: 0.7, delay: (index % 4) * 0.08, ease: [0.2, 0.8, 0.2, 1] }}
+    >
+      <div className="ph">
+        <Link href={`/product/${p.id}`} aria-label={p.title} style={{ position: 'absolute', inset: 0, zIndex: 1 }} />
+        <div className="fit">
+          <Image className={`m ${hover ? 'has' : ''}`} src={p.images[0]} alt={p.title} fill sizes={sizes} />
+          {hover && <Image className="h" src={hover} alt="" fill sizes={sizes} />}
+        </div>
+        <button
+          className="add" style={{ zIndex: 2 }} aria-label={`افزودن ${p.title} به سبد`}
+          onClick={() => (price == null ? say('برای این شمع با ما تماس بگیرید') : add(p.id))}
+        >+</button>
+      </div>
+      <div className="meta">
+        <h3><Link href={`/product/${p.id}`} style={{ textDecoration: 'none' }}>{p.title}</Link></h3>
+        <div className="pr">{p.salePrice && p.price ? <s>{toman(p.price)}</s> : null}{toman(price)}</div>
+      </div>
+    </motion.article>
+  );
+}
