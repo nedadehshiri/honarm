@@ -3,11 +3,15 @@ import { useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCart, useHydrated } from '../lib/cart';
-import { fa, finalPrice, getProduct, toman } from '../lib/products';
+import { useCart, useHydrated } from '@/lib/cart';
+import { fa, finalPrice, toman } from '@/lib/products';
+import { SITE } from '@/lib/site';
+import { useProducts } from './ProductsContext';
 
 export default function CartDrawer() {
   const hydrated = useHydrated();
+  const products = useProducts();
+  const getProduct = (id: number) => products.find((p) => p.id === id);
   const { items, open, toast, add, setOpen, say } = useCart();
   const ids = hydrated ? Object.keys(items).map(Number).filter((id) => getProduct(id)) : [];
   const total = ids.reduce((a, id) => a + (finalPrice(getProduct(id)!) ?? 0) * items[id], 0);
@@ -48,7 +52,8 @@ export default function CartDrawer() {
               {ids.length > 0 && (
                 <div>
                   <div className="tot"><span>جمع کل</span><span>{toman(total)}</span></div>
-                  <button className="btn solid" style={{ width: '100%' }} onClick={() => say('پرداخت هنوز وصل نشده؛ README را ببینید')}>ادامه و ثبت سفارش</button>
+                  {total < SITE.minOrder && <p className="minnote">حداقل مبلغ سفارش {toman(SITE.minOrder)} است؛ {toman(SITE.minOrder - total)} دیگر به آن مانده.</p>}
+                  <button className="btn solid" style={{ width: '100%' }} disabled={total < SITE.minOrder} onClick={() => say('پرداخت هنوز وصل نشده؛ README را ببینید')}>ادامه و ثبت سفارش</button>
                 </div>
               )}
             </motion.aside>

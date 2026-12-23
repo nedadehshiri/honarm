@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { useCart, useHydrated } from '../lib/cart';
-import { fa } from '../lib/products';
+import { useCart, useHydrated } from '@/lib/cart';
+import { fa } from '@/lib/products';
 
 export default function Header() {
   const hydrated = useHydrated();

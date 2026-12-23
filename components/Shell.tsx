@@ -5,8 +5,10 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Header from './Header';
 import CartDrawer from './CartDrawer';
+import { ProductsProvider } from './ProductsContext';
+import type { Product } from '@/lib/products';
 
-export default function Shell({ children }: { children: React.ReactNode }) {
+export default function Shell({ children, products }: { children: React.ReactNode; products: Product[] }) {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     gsap.registerPlugin(ScrollTrigger);
@@ -19,10 +21,10 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <>
+    <ProductsProvider products={products}>
       <Header />
       <main id="top">{children}</main>
       <CartDrawer />
-    </>
+    </ProductsProvider>
   );
 }

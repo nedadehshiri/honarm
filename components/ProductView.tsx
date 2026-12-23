@@ -2,8 +2,10 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
-import { useCart } from '../lib/cart';
-import { fa, finalPrice, toman, type Product } from '../lib/products';
+import { useCart } from '@/lib/cart';
+import { fa, finalPrice, toman, type Product } from '@/lib/products';
+import { SITE } from '@/lib/site';
+import Rich from './Rich';
 
 export default function ProductView({ p }: { p: Product }) {
   const [i, setI] = useState(0);
@@ -37,9 +39,10 @@ export default function ProductView({ p }: { p: Product }) {
         <span className="tag" style={{ color: 'var(--mute)' }}>{p.category}</span>
         <h1>{p.title}</h1>
         <div className="price">{p.salePrice && p.price ? <s>{toman(p.price)}</s> : null}{toman(price)}</div>
-        <p className="sub">شمع دست‌ساز هنرم، ساخته‌شده با دقت و حوصله. هر قطعه کمی با دیگری فرق دارد و همین آن را خاص می‌کند.</p>
-        {price == null ? (
-          <a className="btn solid" href="tel:09128079663" style={{ alignSelf: 'flex-start' }}>برای قیمت تماس بگیرید</a>
+        {!p.inStock ? (
+          <span className="btn solid" style={{ alignSelf: 'flex-start', opacity: 0.55, cursor: 'default' }}>ناموجود</span>
+        ) : price == null ? (
+          <a className="btn solid" href={`tel:${SITE.phone}`} style={{ alignSelf: 'flex-start' }}>برای قیمت تماس بگیرید</a>
         ) : (
           <div className="buy">
             <div className="qty">
@@ -48,7 +51,8 @@ export default function ProductView({ p }: { p: Product }) {
             <button className="btn solid" onClick={() => { add(p.id, qty); setOpen(true); }}>افزودن به سبد</button>
           </div>
         )}
-        <div className="notes"><span>ساخته‌شده با دست؛ رنگ و جزئیات هر قطعه ممکن است اندکی متفاوت باشد.</span><span>ثبت سفارش و پیگیری: واتساپ ۰۹۱۲۸۰۷۹۶۶۳</span></div>
+        <div className="notes"><span>ساخته‌شده با دست؛ رنگ و جزئیات هر قطعه ممکن است اندکی متفاوت باشد.</span><span>ثبت سفارش و پیگیری: واتساپ {SITE.phoneDisplay}</span></div>
+        {p.description && <div className="desc"><Rich text={p.description} /></div>}
       </div>
     </div>
   );

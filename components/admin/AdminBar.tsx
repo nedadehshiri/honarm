@@ -1,0 +1,22 @@
+'use client';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+
+export default function AdminBar() {
+  const path = usePathname();
+  const router = useRouter();
+  if (path === '/admin/login') return null;
+  const out = async () => {
+    await fetch('/api/admin/logout', { method: 'POST' });
+    router.replace('/admin/login');
+  };
+  return (
+    <header className="adm-bar">
+      <Link href="/admin" className="adm-logo">HONARM <small>پنل مدیریت</small></Link>
+      <div>
+        <a href="/" target="_blank" rel="noopener">مشاهده سایت</a>
+        <button onClick={out}>خروج</button>
+      </div>
+    </header>
+  );
+}

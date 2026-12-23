@@ -1,10 +1,11 @@
-import Link from 'next/link';
 export default function NotFound() {
   return (
-    <section className="page" style={{ textAlign: 'center' }}>
-      <h2>این صفحه پیدا نشد</h2>
-      <p className="sub" style={{ margin: '1rem auto 2rem' }}>شاید آدرس را اشتباه وارد کرده‌اید یا محصول دیگر موجود نیست.</p>
-      <Link className="btn solid" href="/shop">برگشت به فروشگاه</Link>
+    <section style={{ minHeight: '100svh', display: 'grid', placeItems: 'center', textAlign: 'center', padding: '2rem' }}>
+      <div>
+        <h2 style={{ fontFamily: 'var(--disp)', fontSize: '2.6rem', color: 'var(--wine)' }}>این صفحه پیدا نشد</h2>
+        <p style={{ margin: '1rem 0 2rem', color: 'var(--mute)' }}>شاید آدرس را اشتباه وارد کرده‌اید.</p>
+        <a className="btn solid" href="/">برگشت به خانه</a>
+      </div>
     </section>
   );
 }

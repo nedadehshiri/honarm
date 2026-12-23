@@ -2,8 +2,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'motion/react';
-import { useCart } from '../lib/cart';
-import { finalPrice, toman, type Product } from '../lib/products';
+import { useCart } from '@/lib/cart';
+import { finalPrice, toman, type Product } from '@/lib/products';
 
 export default function ProductCard({ p, index = 0 }: { p: Product; index?: number }) {
   const add = useCart((s) => s.add);
@@ -23,9 +23,10 @@ export default function ProductCard({ p, index = 0 }: { p: Product; index?: numb
           <Image className={`m ${hover ? 'has' : ''}`} src={p.images[0]} alt={p.title} fill sizes={sizes} />
           {hover && <Image className="h" src={hover} alt="" fill sizes={sizes} />}
         </div>
+        {!p.inStock && <span className="soldout">ناموجود</span>}
         <button
           className="add" style={{ zIndex: 2 }} aria-label={`افزودن ${p.title} به سبد`}
-          onClick={() => (price == null ? say('برای این شمع با ما تماس بگیرید') : add(p.id))}
+          onClick={() => (!p.inStock ? say('این محصول فعلاً موجود نیست') : price == null ? say('برای این شمع با ما تماس بگیرید') : add(p.id))}
         >+</button>
       </div>
       <div className="meta">

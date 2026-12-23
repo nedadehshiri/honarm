@@ -5,23 +5,31 @@
 ## اجرا
 ```bash
 npm install
-npm run dev      # http://localhost:3000
-npm run build && npm start
+cp .env.example .env.local      # و ADMIN_PASSWORD را پر کنید
+npm run dev                     # http://localhost:3000
+npm run build && npm start      # production
 ```
+در حالت توسعه (dev) اگر `ADMIN_PASSWORD` نگذارید، رمز پنل `admin123` است. **در production بدون این متغیر ورود غیرفعال است.**
 
-## ساختار
-- `data/products.json` : ۴۳ محصول واردشده از بک‌آپ وردپرس (قیمت‌ها به تومان)
-- `public/products/` : تصاویر بهینه‌شده (webp)
-- `app/` : صفحه اصلی، `/shop`، `/product/[id]` (تولید استاتیک)
-- `components/` : Hero (GSAP)، Shell (Lenis)، ProductCard/Grid، CartDrawer (Motion)
-- `lib/cart.ts` : سبد خرید (Zustand، ذخیره در localStorage)
-- `app/globals.css` : رنگ‌ها و فونت‌ها در متغیرهای `:root` (زرشکی `#6e0718`، بژ `#b9aa96`)
+## پنل مدیریت (`/admin`)
+- ورود با `ADMIN_PASSWORD`؛ نشست ۷ روزه با کوکی امضاشده (`ADMIN_SECRET` اختیاری است).
+- فهرست محصولات با جستجو و فیلتر دسته؛ پنهان/منتشر و موجود/ناموجود با یک کلیک.
+- افزودن، ویرایش و حذف محصول: نام، دسته (جدید هم می‌شود ساخت)، قیمت، قیمت با تخفیف، توضیحات، چند تصویر با تغییر ترتیب.
+- آپلود تصویر: خودکار به webp و حداکثر ۹۰۰ پیکسل تبدیل می‌شود و در `data/uploads/` ذخیره می‌شود.
+- هر تغییر بلافاصله در سایت دیده می‌شود (بدون build دوباره).
+- توضیحات محصول: بین پاراگراف‌ها یک خط خالی، لیست با `- `، پررنگ با `**متن**`.
 
-## افزودن/ویرایش محصول
-فعلاً `data/products.json` را ویرایش کنید (یا بعداً به Sanity/Payload/Supabase وصل کنید؛ فقط `lib/products.ts` عوض می‌شود).
+### نکته‌ی مهم دیپلوی
+داده‌ها در فایل‌ها ذخیره می‌شوند (`data/products.json` و `data/uploads/`)، پس **سرور باید Node.js دائمی با دیسک قابل نوشتن باشد** (VPS یا هاست Node.js). روی Vercel و سرویس‌های serverless کار نمی‌کند. پوشه `data/` را حتماً بک‌آپ بگیرید. برای هاست اشتراکی دایرکت‌ادمین باید «Node.js Selector» داشته باشد.
+
+## صفحه‌ها
+`/` · `/shop` · `/product/[id]` · `/about` · `/contact` · `/terms` · `/refund` · `/privacy`
+متن صفحه‌های حقوقی از بک‌آپ وردپرس آمده و در `data/pages.json` است.
+
+## تنظیمات ثابت
+`lib/site.ts`: شماره تماس (۰۹۱۰۹۸۴۲۸۵۹)، واتساپ، اینستاگرام، ایمیل، کد اینماد و حداقل سفارش (۵۰۰ هزار تومان طبق قوانین).
 
 ## کارهای باقی‌مانده
-1. **درگاه پرداخت**: دکمه «ادامه و ثبت سفارش» فعلاً پیام نمایشی می‌دهد. یک Route Handler در `app/api/checkout/route.ts` بسازید که سبد را بگیرد و درخواست `payment/request` زرین‌پال را بزند، سپس کاربر را به StartPay بفرستد و در callback مبلغ را verify کنید.
-2. **ذخیره سفارش‌ها**: Prisma + PostgreSQL (یا Supabase).
-3. **عکس برند**: روی عکس چند شمع شیشه‌ای برچسب «LUMAH CANDLES» دیده می‌شود.
-4. `NEXT_PUBLIC_SITE_URL=https://honarm.ir` را در محیط production تنظیم کنید.
+1. **درگاه پرداخت**: دکمه «ادامه و ثبت سفارش» فعلاً پیام نمایشی می‌دهد. یک Route Handler در `app/api/checkout/route.ts` بسازید که سبد را بگیرد و درخواست `payment/request` زرین‌پال را بزند و در callback مبلغ را verify کند.
+2. **ذخیره سفارش‌ها** و بخش سفارش‌ها در پنل.
+3. برچسب «LUMAH CANDLES» روی عکس چند شمع شیشه‌ای هست؛ اگر برند شما نیست، تصویر را از پنل عوض کنید.
