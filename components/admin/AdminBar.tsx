@@ -13,6 +13,11 @@ export default function AdminBar() {
   return (
     <header className="adm-bar">
       <Link href="/admin" className="adm-logo">HONARM <small>پنل مدیریت</small></Link>
+      <nav className="adm-nav">
+        <Link href="/admin" className={path === '/admin' || path.startsWith('/admin/products') ? 'on' : ''}>محصولات</Link>
+        <Link href="/admin/orders" className={path.startsWith('/admin/orders') ? 'on' : ''}>سفارش‌ها</Link>
+        <Link href="/admin/settings" className={path.startsWith('/admin/settings') ? 'on' : ''}>تنظیمات</Link>
+      </nav>
       <div>
         <a href="/" target="_blank" rel="noopener">مشاهده سایت</a>
         <button onClick={out}>خروج</button>

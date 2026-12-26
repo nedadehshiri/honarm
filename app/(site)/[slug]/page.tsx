@@ -25,7 +25,6 @@ export default async function StaticPage({ params }: Props) {
           <a href={`tel:${SITE.phone}`}><small>تلفن</small><b>{SITE.phoneDisplay}</b></a>
           <a href={SITE.whatsapp} target="_blank" rel="noopener"><small>واتساپ</small><b>{SITE.phoneDisplay}</b></a>
           <a href={SITE.instagram} target="_blank" rel="noopener"><small>اینستاگرام</small><b>honarm.ir</b></a>
-          <a href={`mailto:${SITE.email}`}><small>ایمیل</small><b>{SITE.email}</b></a>
         </div>
       )}
       {/* متن این صفحه‌ها از بک‌آپ سایت قدیمی هنرم آمده و محتوای مورد اعتماد خودتان است */}

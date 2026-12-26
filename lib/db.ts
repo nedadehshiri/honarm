@@ -57,9 +57,81 @@ export function sanitize(b: any): Omit<Product, 'id'> | string {
   if (!category || category.length > 60) return 'دسته‌بندی لازم است.';
   const price = int(b?.price), salePrice = int(b?.salePrice);
   if (Number.isNaN(price) || Number.isNaN(salePrice)) return 'قیمت باید عدد باشد.';
-  if (salePrice != null && (price == null || salePrice >= price)) return 'قیمت با تخفیف باید کمتر از قیمت اصلی باشد.';
+  if (!b?.variants?.options?.length && salePrice != null && (price == null || salePrice >= price)) return 'قیمت با تخفیف باید کمتر از قیمت اصلی باشد.';
   const images = Array.isArray(b?.images) ? b.images.map(String) : [];
   if (images.some((s: string) => !IMG.test(s))) return 'آدرس تصویر نامعتبر است.';
   const description = String(b?.description ?? '').slice(0, 10000);
-  return { title, category, price, salePrice, images, description, inStock: b?.inStock !== false, published: b?.published !== false };
+  const weight = int(b?.weight);
+  if (Number.isNaN(weight)) return 'وزن باید عدد (گرم) باشد.';
+  const attributes = (Array.isArray(b?.attributes) ? b.attributes : [])
+    .map((a: any) => ({ name: String(a?.name ?? '').trim().slice(0, 60), value: String(a?.value ?? '').trim().slice(0, 300) }))
+    .filter((a: { name: string; value: string }) => a.name && a.value);
+  let variants: Product['variants'] = null;
+  if (b?.variants && Array.isArray(b.variants.options) && b.variants.options.length) {
+    const vname = String(b.variants.name ?? '').trim().slice(0, 40);
+    const options = [];
+    for (const o of b.variants.options) {
+      const label = String(o?.label ?? '').trim().slice(0, 60), vp = int(o?.price), vw = int(o?.weight);
+      if (!label) continue;
+      if (vp == null || Number.isNaN(vp) || Number.isNaN(vw)) return `قیمت و وزن گزینه «${label}» باید عدد باشد.`;
+      options.push({ label, price: vp, weight: vw });
+    }
+    if (new Set(options.map((o) => o.label)).size !== options.length) return 'نام گزینه‌ها نباید تکراری باشد.';
+    if (options.length) variants = { name: vname || 'گزینه', options };
+  }
+  return { title, category, price: variants ? null : price, salePrice: variants ? null : salePrice, images, description, inStock: b?.inStock !== false, published: b?.published !== false, weight, colorEnabled: !!b?.colorEnabled, attributes, variants };
 }
+
+// ---------- تنظیمات (رنگ‌ها و حمل‌ونقل) ----------
+import type { Settings } from './settings';
+import type { Order } from './orders';
+
+const SETTINGS_FILE = path.join(DATA, 'settings.json');
+const ORDERS_FILE = path.join(DATA, 'orders.json');
+
+export const readSettings = async (): Promise<Settings> => JSON.parse(await fs.readFile(SETTINGS_FILE, 'utf-8'));
+export const getSettings = unstable_cache(readSettings, ['settings'], { tags: ['settings'] });
+
+let settingsQ: Promise<unknown> = Promise.resolve();
+export function writeSettings(next: Settings) {
+  const run = settingsQ.then(async () => {
+    await fs.writeFile(SETTINGS_FILE + '.tmp', JSON.stringify(next, null, 1), 'utf-8');
+    await fs.rename(SETTINGS_FILE + '.tmp', SETTINGS_FILE);
+  });
+  settingsQ = run.catch(() => {});
+  return run;
+}
+
+const num = (v: unknown) => Math.max(0, Math.round(Number(digits(String(v ?? '0'))) || 0));
+export function sanitizeSettings(b: any): Settings | string {
+  const colors = (Array.isArray(b?.colors) ? b.colors : [])
+    .map((c: any) => ({ name: String(c?.name ?? '').trim().slice(0, 40), hex: String(c?.hex ?? '').trim() }))
+    .filter((c: { name: string }) => c.name);
+  if (colors.some((c: { hex: string }) => !/^#[0-9a-fA-F]{6}$/.test(c.hex))) return 'کد رنگ باید به شکل #RRGGBB باشد.';
+  if (new Set(colors.map((c: { name: string }) => c.name)).size !== colors.length) return 'نام رنگ‌ها نباید تکراری باشد.';
+  const pk = b?.shipping?.packaging ?? {};
+  const methods = (Array.isArray(b?.shipping?.methods) ? b.shipping.methods : []).map((m: any) => ({
+    key: String(m.key).replace(/[^\w]/g, ''), title: String(m.title ?? '').trim().slice(0, 60) || 'روش ارسال',
+    enabled: !!m.enabled, tehranOnly: !!m.tehranOnly,
+    costs: { small: num(m.costs?.small), medium: num(m.costs?.medium), large: num(m.costs?.large) },
+  }));
+  if (!methods.length) return 'حداقل یک روش ارسال لازم است.';
+  return { minOrder: num(b?.minOrder), colors, shipping: { packaging: { small: num(pk.small), medium: num(pk.medium), large: num(pk.large) }, methods } };
+}
+
+// ---------- سفارش‌ها ----------
+export async function readOrders(): Promise<Order[]> {
+  try { return JSON.parse(await fs.readFile(ORDERS_FILE, 'utf-8')); } catch { return []; }
+}
+let ordersQ: Promise<unknown> = Promise.resolve();
+export function mutateOrders<T>(fn: (list: Order[]) => { list: Order[]; result: T }): Promise<T> {
+  const run = ordersQ.then(async () => {
+    const { list, result } = fn(await readOrders());
+    await fs.writeFile(ORDERS_FILE + '.tmp', JSON.stringify(list, null, 1), 'utf-8');
+    await fs.rename(ORDERS_FILE + '.tmp', ORDERS_FILE);
+    return result;
+  });
+  ordersQ = run.catch(() => {});
+  return run;
+}
+export const findOrderByToken = async (token: string) => (await readOrders()).find((o) => o.token === token) ?? null;

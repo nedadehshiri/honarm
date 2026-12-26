@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { categoriesOf, fa, finalPrice, toman, type Product } from '@/lib/products';
+import { categoriesOf, fa, displayPrice, toman, type Product } from '@/lib/products';
 
 export default function AdminList({ products }: { products: Product[] }) {
   const router = useRouter();
@@ -45,7 +45,7 @@ export default function AdminList({ products }: { products: Product[] }) {
             <div className="adm-thumb">{p.images[0] && <Image src={p.images[0]} alt="" fill sizes="56px" style={{ objectFit: 'contain' }} />}</div>
             <div className="adm-info">
               <Link href={`/admin/products/${p.id}`}><b>{p.title}</b></Link>
-              <span>{p.category} · {p.salePrice ? <s>{toman(p.price)}</s> : null} {toman(finalPrice(p))}</span>
+              <span>{p.category} · {!p.variants && p.salePrice ? <s>{toman(p.price)}</s> : null} {p.variants ? 'از ' : ''}{toman(displayPrice(p))}</span>
             </div>
             <div className="adm-badges">
               <button className={p.published ? 'ok' : 'off'} onClick={() => save(p, { published: !p.published })} title="نمایش یا پنهان‌کردن در سایت">{p.published ? 'منتشر‌شده' : 'پنهان'}</button>

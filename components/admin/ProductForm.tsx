@@ -18,7 +18,13 @@ export default function ProductForm({ product, categories }: { product?: Product
     title: product?.title ?? '', category: product?.category ?? categories[0] ?? '',
     price: product?.price?.toString() ?? '', salePrice: product?.salePrice?.toString() ?? '',
     description: product?.description ?? '', inStock: product?.inStock ?? true, published: product?.published ?? true,
+    weight: product?.weight?.toString() ?? '', colorEnabled: product?.colorEnabled ?? false,
   });
+  const [attrs, setAttrs] = useState<{ name: string; value: string }[]>(product?.attributes ?? []);
+  const [vname, setVname] = useState(product?.variants?.name ?? 'سایز');
+  const [vopts, setVopts] = useState<{ label: string; price: string; weight: string }[]>(
+    (product?.variants?.options ?? []).map((o) => ({ label: o.label, price: String(o.price), weight: o.weight?.toString() ?? '' }))
+  );
   const [images, setImages] = useState<string[]>(product?.images ?? []);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,7 +47,10 @@ export default function ProductForm({ product, categories }: { product?: Product
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true); setErr('');
-    const body = { ...f, price: num(f.price), salePrice: num(f.salePrice), images };
+    const body = {
+      ...f, price: num(f.price), salePrice: num(f.salePrice), weight: num(f.weight), images, attributes: attrs,
+      variants: vopts.length ? { name: vname, options: vopts.map((o) => ({ label: o.label, price: num(o.price), weight: num(o.weight) })) } : null,
+    };
     const r = await fetch(product ? `/api/admin/products/${product.id}` : '/api/admin/products', { method: product ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (r.ok) { router.push('/admin'); router.refresh(); return; }
     setErr((await r.json().catch(() => ({}))).error ?? 'ذخیره ناموفق بود.'); setBusy(false);
@@ -68,9 +77,38 @@ export default function ProductForm({ product, categories }: { product?: Product
           <datalist id="cats">{categories.map((c) => <option key={c} value={c} />)}</datalist>
           <small>یکی از دسته‌های موجود را انتخاب کنید یا نام دسته تازه بنویسید.</small>
         </label>
-        <label>قیمت (تومان)<input inputMode="numeric" value={f.price} onChange={(e) => set('price', e.target.value)} placeholder="خالی = استعلام قیمت" /></label>
-        <label>قیمت با تخفیف (تومان)<input inputMode="numeric" value={f.salePrice} onChange={(e) => set('salePrice', e.target.value)} placeholder="اختیاری" /></label>
+        {vopts.length === 0 && <label>قیمت (تومان)<input inputMode="numeric" value={f.price} onChange={(e) => set('price', e.target.value)} placeholder="خالی = استعلام قیمت" /></label>}
+        {vopts.length === 0 && <label>قیمت با تخفیف (تومان)<input inputMode="numeric" value={f.salePrice} onChange={(e) => set('salePrice', e.target.value)} placeholder="اختیاری" /></label>}
+        <label>وزن (گرم)<input inputMode="numeric" value={f.weight} onChange={(e) => set('weight', e.target.value)} placeholder="برای محاسبه هزینه ارسال" /></label>
       </div>
+
+      <fieldset>
+        <legend>گزینه‌های محصول (مثل سایز)</legend>
+        <small>اگر محصول چند گزینه با قیمت و وزن متفاوت دارد، اینجا اضافه کنید؛ آن‌وقت قیمت اصلی بالا نادیده گرفته می‌شود.</small>
+        {vopts.length > 0 && <label style={{ maxWidth: 260 }}>عنوان گزینه‌ها<input value={vname} onChange={(e) => setVname(e.target.value)} /></label>}
+        {vopts.map((o, i) => (
+          <div key={i} className="adm-opt">
+            <input placeholder="نام گزینه، مثل ۱۰ سانتی‌متر" value={o.label} onChange={(e) => setVopts((a) => a.map((x, k) => (k === i ? { ...x, label: e.target.value } : x)))} />
+            <input placeholder="قیمت (تومان)" inputMode="numeric" value={o.price} onChange={(e) => setVopts((a) => a.map((x, k) => (k === i ? { ...x, price: e.target.value } : x)))} />
+            <input placeholder="وزن (گرم)" inputMode="numeric" value={o.weight} onChange={(e) => setVopts((a) => a.map((x, k) => (k === i ? { ...x, weight: e.target.value } : x)))} />
+            <button type="button" className="danger" onClick={() => setVopts((a) => a.filter((_, k) => k !== i))} aria-label="حذف گزینه">×</button>
+          </div>
+        ))}
+        <button type="button" className="adm-btn ghost" style={{ justifySelf: 'start' }} onClick={() => setVopts((a) => [...a, { label: '', price: '', weight: '' }])}>+ افزودن گزینه</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>ویژگی‌ها</legend>
+        <small>در صفحه محصول به‌صورت جدول نشان داده می‌شود. اگر یک ویژگی چند مقدار دارد، با « | » جدا کنید (مثل: ساده | عطری).</small>
+        {attrs.map((a, i) => (
+          <div key={i} className="adm-opt" style={{ gridTemplateColumns: '1fr 2fr auto' }}>
+            <input placeholder="نام ویژگی" value={a.name} onChange={(e) => setAttrs((x) => x.map((y, k) => (k === i ? { ...y, name: e.target.value } : y)))} />
+            <input placeholder="مقدار" value={a.value} onChange={(e) => setAttrs((x) => x.map((y, k) => (k === i ? { ...y, value: e.target.value } : y)))} />
+            <button type="button" className="danger" onClick={() => setAttrs((x) => x.filter((_, k) => k !== i))} aria-label="حذف ویژگی">×</button>
+          </div>
+        ))}
+        <button type="button" className="adm-btn ghost" style={{ justifySelf: 'start' }} onClick={() => setAttrs((x) => [...x, { name: '', value: '' }])}>+ افزودن ویژگی</button>
+      </fieldset>
 
       <fieldset>
         <legend>تصاویر</legend>
@@ -99,6 +137,7 @@ export default function ProductForm({ product, categories }: { product?: Product
 
       <div className="adm-checks">
         <label><input type="checkbox" checked={f.inStock} onChange={(e) => set('inStock', e.target.checked)} /> موجود است</label>
+        <label><input type="checkbox" checked={f.colorEnabled} onChange={(e) => set('colorEnabled', e.target.checked)} /> مشتری بتواند رنگ شمع را انتخاب کند</label>
         <label><input type="checkbox" checked={f.published} onChange={(e) => set('published', e.target.checked)} /> در سایت نمایش داده شود</label>
       </div>
 

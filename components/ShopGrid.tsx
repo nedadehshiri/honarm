@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { categoriesOf, finalPrice } from '@/lib/products';
+import { categoriesOf, displayPrice } from '@/lib/products';
 import { useProducts } from './ProductsContext';
 import ProductCard from './ProductCard';
 
@@ -11,7 +11,7 @@ export default function ShopGrid({ limit, filters = true }: { limit?: number; fi
   const [sort, setSort] = useState('def');
   const list = useMemo(() => {
     let l = products.filter((p) => cat === 'همه' || p.category === cat);
-    if (sort !== 'def') l = [...l].sort((a, b) => ((finalPrice(a) ?? 1e12) - (finalPrice(b) ?? 1e12)) * (sort === 'lo' ? 1 : -1));
+    if (sort !== 'def') l = [...l].sort((a, b) => ((displayPrice(a) ?? 1e12) - (displayPrice(b) ?? 1e12)) * (sort === 'lo' ? 1 : -1));
     return limit ? l.slice(0, limit) : l;
   }, [products, cat, sort, limit]);
 

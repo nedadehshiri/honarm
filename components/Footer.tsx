@@ -9,7 +9,6 @@ export default function Footer() {
           <Link className="logo" href="/">HONARM</Link>
           <p>شمع‌های دست‌ساز؛ ساخته‌شده با عشق، برای لحظه‌های خاص شما.</p>
           <a href={`tel:${SITE.phone}`}>{SITE.phoneDisplay}</a>
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </div>
         <nav aria-label="اطلاعات فروشگاه">
           <h4>اطلاعات فروشگاه</h4>

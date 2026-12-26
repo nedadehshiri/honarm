@@ -3,11 +3,15 @@ import { useEffect, useState } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+export type CartLine = { key: string; id: number; qty: number; color?: string; variant?: string };
+export const lineKey = (id: number, color?: string, variant?: string) => `${id}|${variant ?? ''}|${color ?? ''}`;
+
 type CartState = {
-  items: Record<number, number>;
+  lines: CartLine[];
   open: boolean;
   toast: string | null;
-  add: (id: number, n?: number) => void;
+  add: (line: { id: number; qty?: number; color?: string; variant?: string }) => void;
+  setQty: (key: string, qty: number) => void;
   setOpen: (open: boolean) => void;
   say: (msg: string) => void;
   clear: () => void;
@@ -18,25 +22,28 @@ let timer: ReturnType<typeof setTimeout>;
 export const useCart = create<CartState>()(
   persist(
     (set, get) => ({
-      items: {},
+      lines: [],
       open: false,
       toast: null,
-      add: (id, n = 1) => {
-        const items = { ...get().items };
-        items[id] = (items[id] ?? 0) + n;
-        if (items[id] <= 0) delete items[id];
-        set({ items });
-        get().say(n > 0 ? 'به سبد خرید اضافه شد' : 'از سبد حذف شد');
+      add: ({ id, qty = 1, color, variant }) => {
+        const key = lineKey(id, color, variant);
+        const lines = [...get().lines];
+        const i = lines.findIndex((l) => l.key === key);
+        if (i >= 0) lines[i] = { ...lines[i], qty: lines[i].qty + qty };
+        else lines.push({ key, id, qty, color, variant });
+        set({ lines });
+        get().say('به سبد خرید اضافه شد');
       },
+      setQty: (key, qty) => set({ lines: get().lines.map((l) => (l.key === key ? { ...l, qty } : l)).filter((l) => l.qty > 0) }),
       setOpen: (open) => set({ open }),
       say: (toast) => {
         set({ toast });
         clearTimeout(timer);
         timer = setTimeout(() => set({ toast: null }), 1800);
       },
-      clear: () => set({ items: {} }),
+      clear: () => set({ lines: [] }),
     }),
-    { name: 'honarm-cart', partialize: (s) => ({ items: s.items }) }
+    { name: 'honarm-cart-v2', partialize: (s) => ({ lines: s.lines }) }
   )
 );
 
