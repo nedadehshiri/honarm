@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { findOrderByToken } from '@/lib/db';
+import { findOrderByToken, getSettings } from '@/lib/db';
 import { STATUS_LABEL } from '@/lib/orders';
 import { fa, toman } from '@/lib/products';
 import { formatWeight } from '@/lib/shipping';
@@ -15,6 +15,8 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
   const { token } = await params;
   const order = await findOrderByToken(token);
   if (!order) notFound();
+  const settings = await getSettings();
+  const placed = order.status === 'placed';
   const paid = !['pending', 'failed'].includes(order.status);
   const date = new Date(order.createdAt).toLocaleString('fa-IR', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -23,7 +25,12 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
       {paid && <ClearCart />}
       <div className={`ty-hero ${paid ? 'ok' : 'bad'}`}>
         <div className="ty-icon" aria-hidden>{paid ? '✓' : '!'}</div>
-        {paid ? (
+        {placed ? (
+          <>
+            <h2>{order.customer.firstName} عزیز، سفارش شما ثبت شد</h2>
+            <p>از اعتماد شما سپاسگزاریم. اطلاعات سفارش را همین‌جا می‌بینید و ما به‌زودی با شما هماهنگ می‌کنیم.</p>
+          </>
+        ) : paid ? (
           <>
             <h2>{order.customer.firstName} عزیز، از خرید شما سپاسگزاریم</h2>
             <p>پرداخت شما با موفقیت انجام شد و سفارشتان ثبت شد. به‌زودی شمع‌هایتان را با عشق آماده و ارسال می‌کنیم.</p>
@@ -41,6 +48,14 @@ export default async function OrderPage({ params }: { params: Promise<{ token: s
           </>
         )}
       </div>
+
+      {placed && settings.payment.instructions && (
+        <div className="ty-box ty-pay">
+          <h3>نحوه پرداخت</h3>
+          <p style={{ whiteSpace: 'pre-line' }}>{settings.payment.instructions}</p>
+          <p className="minnote">مبلغ قابل پرداخت: <b>{toman(order.total)}</b> · شماره سفارش: <b>{order.number}</b></p>
+        </div>
+      )}
 
       <div className="ty-grid">
         <div className="ty-card"><small>شماره سفارش</small><b>{order.number}</b></div>

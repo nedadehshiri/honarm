@@ -89,7 +89,11 @@ import type { Order } from './orders';
 const SETTINGS_FILE = path.join(DATA, 'settings.json');
 const ORDERS_FILE = path.join(DATA, 'orders.json');
 
-export const readSettings = async (): Promise<Settings> => JSON.parse(await fs.readFile(SETTINGS_FILE, 'utf-8'));
+const DEFAULT_PAYMENT = { mode: 'manual' as const, instructions: 'سفارش شما ثبت شد. همکاران ما برای پرداخت و ارسال با شما هماهنگ می‌کنند.' };
+export const readSettings = async (): Promise<Settings> => {
+  const s = JSON.parse(await fs.readFile(SETTINGS_FILE, 'utf-8'));
+  return { ...s, payment: s.payment ?? DEFAULT_PAYMENT };
+};
 export const getSettings = unstable_cache(readSettings, ['settings'], { tags: ['settings'] });
 
 let settingsQ: Promise<unknown> = Promise.resolve();
@@ -116,7 +120,8 @@ export function sanitizeSettings(b: any): Settings | string {
     costs: { small: num(m.costs?.small), medium: num(m.costs?.medium), large: num(m.costs?.large) },
   }));
   if (!methods.length) return 'حداقل یک روش ارسال لازم است.';
-  return { minOrder: num(b?.minOrder), colors, shipping: { packaging: { small: num(pk.small), medium: num(pk.medium), large: num(pk.large) }, methods } };
+  const payment = { mode: b?.payment?.mode === 'online' ? ('online' as const) : ('manual' as const), instructions: String(b?.payment?.instructions ?? '').trim().slice(0, 1500) };
+  return { payment, minOrder: num(b?.minOrder), colors, shipping: { packaging: { small: num(pk.small), medium: num(pk.medium), large: num(pk.large) }, methods } };
 }
 
 // ---------- سفارش‌ها ----------

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createOrder } from '@/lib/order-service';
-import { mutateOrders } from '@/lib/db';
+import { getSettings, mutateOrders } from '@/lib/db';
 import { originOf, requestPayment } from '@/lib/payment';
 
 // محدودیت ساده برای جلوگیری از ساخت انبوه سفارش (در حافظه)
@@ -14,9 +14,12 @@ function limited(ip: string) {
 export async function POST(req: Request) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
   if (limited(ip)) return NextResponse.json({ error: 'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.' }, { status: 429 });
-  const res = await createOrder(await req.json().catch(() => null));
+  // حالت «فقط ثبت سفارش»: بدون درگاه، سفارش مستقیم ثبت می‌شود و مشتری به صفحه خلاصه می‌رود
+  const manual = (await getSettings()).payment.mode === 'manual';
+  const res = await createOrder(await req.json().catch(() => null), manual ? 'placed' : 'pending');
   if ('error' in res) return NextResponse.json({ error: res.error }, { status: 400 });
   const { order } = res;
+  if (manual) return NextResponse.json({ url: `/order/${order.token}`, token: order.token });
 
   const pay = await requestPayment(order, originOf(req));
   if ('error' in pay) {

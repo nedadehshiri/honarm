@@ -8,7 +8,7 @@ import type { Order } from './orders';
 const digits = (s: string) => s.replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d))).replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
 
 /** سفارش را از روی ورودی مشتری می‌سازد؛ قیمت‌ها، وزن و هزینه ارسال همه از سرور محاسبه می‌شوند، نه از مرورگر */
-export async function createOrder(input: any): Promise<{ order: Order } | { error: string }> {
+export async function createOrder(input: any, status: Order['status'] = 'pending'): Promise<{ order: Order } | { error: string }> {
   const [products, settings] = await Promise.all([getPublished(), getSettings()]);
 
   const raw = Array.isArray(input?.lines) ? input.lines.slice(0, 50) : [];
@@ -50,7 +50,7 @@ export async function createOrder(input: any): Promise<{ order: Order } | { erro
   const order = await mutateOrders((list) => {
     const id = Math.max(0, ...list.map((o) => o.id)) + 1;
     const o: Order = {
-      id, number: `HN-${1000 + id}`, token: randomBytes(16).toString('hex'), createdAt: new Date().toISOString(), status: 'pending',
+      id, number: `HN-${1000 + id}`, token: randomBytes(16).toString('hex'), createdAt: new Date().toISOString(), status,
       customer: { firstName, lastName, phone, address }, lines,
       shipping: { key: method.key, title: method.title, cost: method.cost, productsGrams: weight.products, packagingGrams: weight.packaging, totalGrams: weight.total },
       subtotal, total: subtotal + method.cost, payment: {},

@@ -6,7 +6,7 @@ import { fa, toman } from '@/lib/products';
 import { formatWeight } from '@/lib/shipping';
 
 const FILTERS: { v: 'all' | 'active' | OrderStatus; l: string }[] = [
-  { v: 'all', l: 'همه' }, { v: 'paid', l: 'پرداخت‌شده' }, { v: 'processing', l: 'در حال آماده‌سازی' },
+  { v: 'all', l: 'همه' }, { v: 'placed', l: 'ثبت‌شده (جدید)' }, { v: 'paid', l: 'پرداخت‌شده' }, { v: 'processing', l: 'در حال آماده‌سازی' },
   { v: 'shipped', l: 'ارسال‌شده' }, { v: 'delivered', l: 'تحویل‌شده' }, { v: 'pending', l: 'در انتظار پرداخت' }, { v: 'failed', l: 'ناموفق' },
 ];
 
@@ -25,7 +25,7 @@ export default function AdminOrders({ orders }: { orders: Order[] }) {
 
   return (
     <>
-      <div className="adm-head"><div><h1>سفارش‌ها</h1><p>{fa(orders.length)} سفارش · {fa(orders.filter((o) => o.status === 'paid').length)} پرداخت‌شده و منتظر رسیدگی</p></div></div>
+      <div className="adm-head"><div><h1>سفارش‌ها</h1><p>{fa(orders.length)} سفارش · {fa(orders.filter((o) => o.status === 'paid' || o.status === 'placed').length)} سفارش جدید منتظر رسیدگی</p></div></div>
       <div className="pills" style={{ marginBottom: '1rem' }}>
         {FILTERS.map((f) => <button key={f.v} className={`pill ${filter === f.v ? 'on' : ''}`} onClick={() => setFilter(f.v)}>{f.l}</button>)}
       </div>
@@ -38,11 +38,11 @@ export default function AdminOrders({ orders }: { orders: Order[] }) {
               <span>{o.customer.firstName} {o.customer.lastName}</span>
               <span>{new Date(o.createdAt).toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' })}</span>
               <span>{toman(o.total)}</span>
-              <em className={`st st-${o.status}`}>{STATUS_LABEL[o.status]}</em>
+              <em className={`st st-${o.status}`} data-new={o.status === 'placed' || o.status === 'paid'}>{STATUS_LABEL[o.status]}</em>
             </button>
             {openId === o.id && (
               <div className="adm-ordb">
-                <div><h4>تحویل‌گیرنده</h4><p>{o.customer.firstName} {o.customer.lastName}<br /><a href={`tel:${o.customer.phone}`} dir="ltr">{o.customer.phone}</a></p><p style={{ whiteSpace: 'pre-line' }}>{o.customer.address}</p></div>
+                <div><h4>تحویل‌گیرنده</h4><p>{o.customer.firstName} {o.customer.lastName}<br /><a href={`tel:${o.customer.phone}`} dir="ltr">{o.customer.phone}</a> · <a href={`https://wa.me/98${o.customer.phone.slice(1)}`} target="_blank" rel="noopener">واتساپ</a></p><p style={{ whiteSpace: 'pre-line' }}>{o.customer.address}</p></div>
                 <div>
                   <h4>اقلام</h4>
                   {o.lines.map((l, i) => <p key={i}>{l.title}{l.variant ? ` · ${l.variant}` : ''}{l.color ? ` · رنگ ${l.color}` : ''} × {fa(l.qty)} — {toman(l.unitPrice * l.qty)}</p>)}

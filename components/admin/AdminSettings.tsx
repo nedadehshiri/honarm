@@ -27,6 +27,16 @@ export default function AdminSettings({ initial }: { initial: Settings }) {
       <div className="adm-head"><h1>تنظیمات</h1></div>
 
       <fieldset>
+        <legend>پرداخت</legend>
+        <label className="adm-inl"><input type="radio" name="pm" checked={s.payment.mode === 'manual'} onChange={() => setS({ ...s, payment: { ...s.payment, mode: 'manual' } })} /> فقط ثبت سفارش (بدون درگاه؛ پرداخت با هماهنگی خودتان)</label>
+        <label className="adm-inl"><input type="radio" name="pm" checked={s.payment.mode === 'online'} onChange={() => setS({ ...s, payment: { ...s.payment, mode: 'online' } })} /> پرداخت آنلاین با زرین‌پال (نیازمند ZARINPAL_MERCHANT_ID در سرور)</label>
+        <label>متن راهنمای پرداخت که بعد از ثبت سفارش به مشتری نشان داده می‌شود
+          <textarea rows={5} value={s.payment.instructions} onChange={(e) => setS({ ...s, payment: { ...s.payment, instructions: e.target.value } })} />
+          <small>مثلاً شماره کارت و نام صاحب حساب برای کارت‌به‌کارت. فقط در حالت «فقط ثبت سفارش» نمایش داده می‌شود.</small>
+        </label>
+      </fieldset>
+
+      <fieldset>
         <legend>حمل‌ونقل</legend>
         <small>وزن محصولات جمع می‌شود، وزن بسته‌بندی متناسب با آن اضافه می‌شود و تعرفه از روی وزن نهایی انتخاب می‌شود (همان روش افزونه‌ی قبلی سایت). همه مبلغ‌ها به تومان و وزن‌ها به گرم است.</small>
         <div className="adm-two">

@@ -29,6 +29,7 @@ export default function CheckoutForm() {
   const chosen = options.find((o) => o.key === ship) ?? null;
   const total = subtotal + (chosen?.cost ?? 0);
   const tooLow = subtotal < settings.minOrder;
+  const manual = settings.payment.mode === 'manual';
 
   // اگر روش انتخاب‌شده با آدرس/وزن جدید سازگار نبود، انتخاب پاک می‌شود
   useEffect(() => { if (ship && !options.some((o) => o.key === ship)) setShip(''); }, [ship, options]);
@@ -113,7 +114,8 @@ export default function CheckoutForm() {
         </dl>
         {tooLow && <p className="minnote warn">حداقل مبلغ سفارش {toman(settings.minOrder)} است. <Link href="/shop">افزودن محصول</Link></p>}
         {err && <div className="adm-err" role="alert">{err}</div>}
-        <button className="btn solid" style={{ width: '100%' }} disabled={busy || tooLow}>{busy ? 'در حال انتقال به درگاه…' : 'پرداخت'}</button>
+        <button className="btn solid" style={{ width: '100%' }} disabled={busy || tooLow}>{busy ? (manual ? 'در حال ثبت سفارش…' : 'در حال انتقال به درگاه…') : manual ? 'ثبت سفارش' : 'پرداخت'}</button>
+        {manual && <p className="minnote" style={{ textAlign: 'center' }}>پرداخت بعد از ثبت سفارش و با هماهنگی با ما انجام می‌شود.</p>}
         <Link className="backshop" href="/shop" style={{ textAlign: 'center' }}>← ادامه خرید</Link>
       </aside>
     </form>

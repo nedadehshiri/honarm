@@ -1,6 +1,7 @@
-export type OrderStatus = 'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'failed' | 'cancelled';
+export type OrderStatus = 'placed' | 'pending' | 'paid' | 'processing' | 'shipped' | 'delivered' | 'failed' | 'cancelled';
 
 export const STATUS_LABEL: Record<OrderStatus, string> = {
+  placed: 'ثبت‌شده (در انتظار پرداخت/هماهنگی)',
   pending: 'در انتظار پرداخت', paid: 'پرداخت‌شده', processing: 'در حال آماده‌سازی', shipped: 'ارسال‌شده',
   delivered: 'تحویل‌شده', failed: 'پرداخت ناموفق', cancelled: 'لغو‌شده',
 };
