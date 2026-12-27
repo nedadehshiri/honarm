@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { mutateOrders, findOrderByToken } from '@/lib/db';
+import { updateOrder, findOrderByToken } from '@/lib/db';
 import { originOf, verifyPayment } from '@/lib/payment';
 
 export async function GET(req: Request) {
@@ -16,10 +16,10 @@ export async function GET(req: Request) {
   if (ok && authority && authority === order.payment.authority) {
     const v = await verifyPayment(order, authority);
     if (v.ok) {
-      await mutateOrders((l) => ({ list: l.map((o) => (o.id === order.id && (o.status === 'pending' || o.status === 'failed') ? { ...o, status: 'paid' as const, payment: { ...o.payment, refId: v.refId, paidAt: new Date().toISOString() } } : o)), result: null }));
+      await updateOrder(order.id, (o) => (o.status === 'pending' || o.status === 'failed' ? { ...o, status: 'paid' as const, payment: { ...o.payment, refId: v.refId, paidAt: new Date().toISOString() } } : o));
       return back(token);
     }
   }
-  await mutateOrders((l) => ({ list: l.map((o) => (o.id === order.id && o.status === 'pending' ? { ...o, status: 'failed' as const } : o)), result: null }));
+  await updateOrder(order.id, (o) => (o.status === 'pending' ? { ...o, status: 'failed' as const } : o));
   return back(token);
 }

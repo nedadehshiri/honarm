@@ -3,13 +3,27 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { unstable_cache } from 'next/cache';
 import { slugify, type Product } from './products';
+import type { Settings } from './settings';
+import type { Order } from './orders';
+import { kv, kvEnabled } from './kv';
+import seedProducts from '@/data/products.json';
+import seedSettings from '@/data/settings.json';
 
+// دو حالت ذخیره‌سازی:
+//  • Redis (Upstash): وقتی متغیرهای KV_REST_API_URL/TOKEN تنظیم باشند، مثلاً روی Vercel
+//  • فایل (پوشه data): برای سرور معمولی (VPS) بدون تنظیم اضافه
+// در حالت Redis، فایل‌های data/products.json و settings.json فقط «داده اولیه» هستند.
 const DATA = path.join(process.cwd(), 'data');
 const FILE = path.join(DATA, 'products.json');
-export const UPLOAD_DIR = path.join(DATA, 'uploads');
+const UPLOAD_DIR = path.join(DATA, 'uploads');
+const K = { products: 'honarm:products', settings: 'honarm:settings', orders: 'honarm:orders', tokens: 'honarm:order-tokens', seq: 'honarm:order-seq', img: 'honarm:img:' };
 
-/** خواندن مستقیم از فایل (برای پنل مدیریت؛ همیشه تازه) */
+/** خواندن مستقیم (برای پنل مدیریت؛ همیشه تازه) */
 export async function readProducts(): Promise<Product[]> {
+  if (kvEnabled) {
+    const v = await kv('GET', K.products);
+    return v ? (JSON.parse(v) as Product[]) : (seedProducts as unknown as Product[]);
+  }
   return JSON.parse(await fs.readFile(FILE, 'utf-8')) as Product[];
 }
 
@@ -25,19 +39,40 @@ let queue: Promise<unknown> = Promise.resolve();
 export function mutate<T>(fn: (list: Product[]) => Promise<{ list: Product[]; result: T }> | { list: Product[]; result: T }): Promise<T> {
   const run = queue.then(async () => {
     const { list, result } = await fn(await readProducts());
-    const tmp = FILE + '.tmp';
-    await fs.writeFile(tmp, JSON.stringify(list, null, 1), 'utf-8');
-    await fs.rename(tmp, FILE);
+    if (kvEnabled) await kv('SET', K.products, JSON.stringify(list));
+    else {
+      await fs.writeFile(FILE + '.tmp', JSON.stringify(list, null, 1), 'utf-8');
+      await fs.rename(FILE + '.tmp', FILE);
+    }
     return result;
   });
   queue = run.catch(() => {});
   return run;
 }
 
+// ---------- تصاویر آپلودشده از پنل ----------
+export async function saveImage(name: string, buf: Buffer) {
+  if (kvEnabled) return void (await kv('SET', K.img + name, buf.toString('base64')));
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, name), buf);
+}
+export async function readImage(name: string): Promise<Buffer | null> {
+  try {
+    if (kvEnabled) {
+      const v = await kv('GET', K.img + name);
+      return v ? Buffer.from(v, 'base64') : null;
+    }
+    return await fs.readFile(path.join(UPLOAD_DIR, name));
+  } catch {
+    return null;
+  }
+}
 export async function removeUploads(images: string[]) {
   for (const src of images) {
     if (!src.startsWith('/uploads/')) continue;
-    await fs.unlink(path.join(UPLOAD_DIR, path.basename(src))).catch(() => {});
+    const name = path.basename(src);
+    if (kvEnabled) await kv('DEL', K.img + name).catch(() => {});
+    else await fs.unlink(path.join(UPLOAD_DIR, name)).catch(() => {});
   }
 }
 
@@ -84,15 +119,16 @@ export function sanitize(b: any): Omit<Product, 'id'> | string {
 }
 
 // ---------- تنظیمات (رنگ‌ها و حمل‌ونقل) ----------
-import type { Settings } from './settings';
-import type { Order } from './orders';
-
 const SETTINGS_FILE = path.join(DATA, 'settings.json');
 const ORDERS_FILE = path.join(DATA, 'orders.json');
 
 const DEFAULT_PAYMENT = { mode: 'manual' as const, instructions: 'سفارش شما ثبت شد. همکاران ما برای پرداخت و ارسال با شما هماهنگ می‌کنند.' };
 export const readSettings = async (): Promise<Settings> => {
-  const s = JSON.parse(await fs.readFile(SETTINGS_FILE, 'utf-8'));
+  let s: any;
+  if (kvEnabled) {
+    const v = await kv('GET', K.settings);
+    s = v ? JSON.parse(v) : seedSettings;
+  } else s = JSON.parse(await fs.readFile(SETTINGS_FILE, 'utf-8'));
   return { ...s, payment: s.payment ?? DEFAULT_PAYMENT };
 };
 export const getSettings = unstable_cache(readSettings, ['settings'], { tags: ['settings'] });
@@ -100,6 +136,7 @@ export const getSettings = unstable_cache(readSettings, ['settings'], { tags: ['
 let settingsQ: Promise<unknown> = Promise.resolve();
 export function writeSettings(next: Settings) {
   const run = settingsQ.then(async () => {
+    if (kvEnabled) return void (await kv('SET', K.settings, JSON.stringify(next)));
     await fs.writeFile(SETTINGS_FILE + '.tmp', JSON.stringify(next, null, 1), 'utf-8');
     await fs.rename(SETTINGS_FILE + '.tmp', SETTINGS_FILE);
   });
@@ -127,10 +164,15 @@ export function sanitizeSettings(b: any): Settings | string {
 
 // ---------- سفارش‌ها ----------
 export async function readOrders(): Promise<Order[]> {
+  if (kvEnabled) {
+    const vals: string[] = (await kv('HVALS', K.orders)) ?? [];
+    return vals.map((v) => JSON.parse(v) as Order).sort((x, y) => x.id - y.id);
+  }
   try { return JSON.parse(await fs.readFile(ORDERS_FILE, 'utf-8')); } catch { return []; }
 }
+
 let ordersQ: Promise<unknown> = Promise.resolve();
-export function mutateOrders<T>(fn: (list: Order[]) => { list: Order[]; result: T }): Promise<T> {
+function fileMutate<T>(fn: (list: Order[]) => { list: Order[]; result: T }): Promise<T> {
   const run = ordersQ.then(async () => {
     const { list, result } = fn(await readOrders());
     await fs.writeFile(ORDERS_FILE + '.tmp', JSON.stringify(list, null, 1), 'utf-8');
@@ -140,7 +182,48 @@ export function mutateOrders<T>(fn: (list: Order[]) => { list: Order[]; result: 
   ordersQ = run.catch(() => {});
   return run;
 }
-export const findOrderByToken = async (token: string) => (await readOrders()).find((o) => o.token === token) ?? null;
+
+/** سفارش جدید را با شماره بعدی می‌سازد و ذخیره می‌کند */
+export async function insertOrder(build: (id: number) => Order): Promise<Order> {
+  if (kvEnabled) {
+    const id = Number(await kv('INCR', K.seq));
+    const o = build(id);
+    await kv('HSET', K.orders, String(id), JSON.stringify(o));
+    await kv('HSET', K.tokens, o.token, String(id));
+    return o;
+  }
+  return fileMutate((list) => {
+    const o = build(Math.max(0, ...list.map((x) => x.id)) + 1);
+    return { list: [...list, o], result: o };
+  });
+}
+
+/** یک سفارش را تغییر می‌دهد؛ اگر پیدا نشود null برمی‌گرداند */
+export async function updateOrder(id: number, fn: (o: Order) => Order): Promise<Order | null> {
+  if (kvEnabled) {
+    const v = await kv('HGET', K.orders, String(id));
+    if (!v) return null;
+    const next = fn(JSON.parse(v) as Order);
+    await kv('HSET', K.orders, String(id), JSON.stringify(next));
+    return next;
+  }
+  return fileMutate((list) => {
+    const hit = list.find((o) => o.id === id);
+    if (!hit) return { list, result: null };
+    const next = fn(hit);
+    return { list: list.map((o) => (o.id === id ? next : o)), result: next };
+  });
+}
+
+export async function findOrderByToken(token: string): Promise<Order | null> {
+  if (kvEnabled) {
+    const id = await kv('HGET', K.tokens, token);
+    if (!id) return null;
+    const v = await kv('HGET', K.orders, String(id));
+    return v ? (JSON.parse(v) as Order) : null;
+  }
+  return (await readOrders()).find((o) => o.token === token) ?? null;
+}
 
 /** نامک یکتا: برای محصول جدید در صورت تکراری‌بودن عدد اضافه می‌شود */
 export function uniqueSlug(base: string, list: Product[], selfId?: number) {

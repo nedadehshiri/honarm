@@ -42,13 +42,17 @@ export default function CheckoutForm() {
     if (!chosen) { setErr('روش ارسال را انتخاب کنید.'); return; }
     if (!terms) { setErr('برای ادامه باید قوانین و شرایط خرید را بپذیرید.'); return; }
     setBusy(true);
-    const r = await fetch('/api/orders', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lines: rows.map(({ l }) => ({ id: l.id, qty: l.qty, color: l.color, variant: l.variant })), customer: f, shippingKey: chosen.key }),
-    });
-    const j = await r.json().catch(() => ({}));
-    if (r.ok && j.url) { window.location.href = j.url; return; }
-    setErr(j.error ?? 'ثبت سفارش ناموفق بود. دوباره تلاش کنید.');
+    try {
+      const r = await fetch('/api/orders', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lines: rows.map(({ l }) => ({ id: l.id, qty: l.qty, color: l.color, variant: l.variant })), customer: f, shippingKey: chosen.key }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.url) { window.location.href = j.url; return; }
+      setErr(j.error ?? `ثبت سفارش انجام نشد (کد خطا ${r.status}). لطفاً دوباره تلاش کنید یا با ما تماس بگیرید.`);
+    } catch {
+      setErr('ارتباط با سرور برقرار نشد. اینترنت خود را بررسی کنید و دوباره تلاش کنید.');
+    }
     setBusy(false);
   }
 

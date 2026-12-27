@@ -1,16 +1,19 @@
 import type { Metadata } from 'next';
 import AdminBar from '@/components/admin/AdminBar';
 import { readOrders } from '@/lib/db';
+import { storageProblem } from '@/lib/kv';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = { title: { absolute: 'پنل مدیریت هنرم' }, robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const fresh = (await readOrders()).filter((o) => o.status === 'placed' || o.status === 'paid').length;
+  const problem = storageProblem();
+  const fresh = problem ? 0 : (await readOrders()).filter((o) => o.status === 'placed' || o.status === 'paid').length;
   return (
     <div className="adm">
       <AdminBar fresh={fresh} />
+      {problem && <div className="adm-err" role="alert" style={{ margin: '1rem clamp(1rem,4vw,3rem) 0' }}>⚠ {problem}</div>}
       <div className="adm-body">{children}</div>
     </div>
   );

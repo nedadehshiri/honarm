@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
+import { safe } from '@/lib/api';
 import { createOrder } from '@/lib/order-service';
-import { getSettings, mutateOrders } from '@/lib/db';
+import { getSettings, updateOrder } from '@/lib/db';
 import { originOf, requestPayment } from '@/lib/payment';
 
 // محدودیت ساده برای جلوگیری از ساخت انبوه سفارش (در حافظه)
@@ -11,7 +12,7 @@ function limited(ip: string) {
   return recent.length > 8;
 }
 
-export async function POST(req: Request) {
+export const POST = safe(async (req: Request) => {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
   if (limited(ip)) return NextResponse.json({ error: 'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.' }, { status: 429 });
   // حالت «فقط ثبت سفارش»: بدون درگاه، سفارش مستقیم ثبت می‌شود و مشتری به صفحه خلاصه می‌رود
@@ -23,9 +24,9 @@ export async function POST(req: Request) {
 
   const pay = await requestPayment(order, originOf(req));
   if ('error' in pay) {
-    await mutateOrders((l) => ({ list: l.map((o) => (o.id === order.id ? { ...o, status: 'failed' as const } : o)), result: null }));
+    await updateOrder(order.id, (o) => ({ ...o, status: 'failed' as const }));
     return NextResponse.json({ error: pay.error }, { status: 502 });
   }
-  await mutateOrders((l) => ({ list: l.map((o) => (o.id === order.id ? { ...o, payment: { ...o.payment, authority: pay.authority } } : o)), result: null }));
+  await updateOrder(order.id, (o) => ({ ...o, payment: { ...o.payment, authority: pay.authority } }));
   return NextResponse.json({ url: pay.url, token: order.token });
-}
+});

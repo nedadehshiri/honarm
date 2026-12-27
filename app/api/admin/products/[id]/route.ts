@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { safe } from '@/lib/api';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { mutate, removeUploads, sanitize, slugTaken } from '@/lib/db';
 import type { Product } from '@/lib/products';
@@ -6,7 +7,7 @@ import type { Product } from '@/lib/products';
 type Ctx = { params: Promise<{ id: string }> };
 const done = () => { revalidateTag('products'); revalidatePath('/', 'layout'); };
 
-export async function PUT(req: Request, { params }: Ctx) {
+export const PUT = safe(async (req: Request, { params }: Ctx) => {
   const id = Number((await params).id);
   const data = sanitize(await req.json().catch(() => null));
   if (typeof data === 'string') return NextResponse.json({ error: data }, { status: 400 });
@@ -22,9 +23,9 @@ export async function PUT(req: Request, { params }: Ctx) {
   await removeUploads(out.dropped);
   done();
   return NextResponse.json(out.p);
-}
+}, { admin: true });
 
-export async function DELETE(_: Request, { params }: Ctx) {
+export const DELETE = safe(async (_: Request, { params }: Ctx) => {
   const id = Number((await params).id);
   const gone = await mutate((list) => {
     const old = list.find((p) => p.id === id);
@@ -34,4 +35,4 @@ export async function DELETE(_: Request, { params }: Ctx) {
   await removeUploads(gone.images);
   done();
   return NextResponse.json({ ok: true });
-}
+}, { admin: true });

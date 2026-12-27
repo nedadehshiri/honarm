@@ -1,6 +1,6 @@
 import 'server-only';
 import { randomBytes } from 'crypto';
-import { getPublished, getSettings, mutateOrders } from './db';
+import { getPublished, getSettings, insertOrder } from './db';
 import { unitPrice, unitWeight } from './products';
 import { shippingOptions } from './shipping';
 import type { Order } from './orders';
@@ -47,15 +47,11 @@ export async function createOrder(input: any, status: Order['status'] = 'pending
   const method = options.find((o) => o.key === input?.shippingKey);
   if (!method) return { error: 'روش ارسال انتخاب‌شده برای این آدرس و وزن در دسترس نیست.' };
 
-  const order = await mutateOrders((list) => {
-    const id = Math.max(0, ...list.map((o) => o.id)) + 1;
-    const o: Order = {
-      id, number: `HN-${1000 + id}`, token: randomBytes(16).toString('hex'), createdAt: new Date().toISOString(), status,
-      customer: { firstName, lastName, phone, address }, lines,
-      shipping: { key: method.key, title: method.title, cost: method.cost, productsGrams: weight.products, packagingGrams: weight.packaging, totalGrams: weight.total },
-      subtotal, total: subtotal + method.cost, payment: {},
-    };
-    return { list: [...list, o], result: o };
-  });
+  const order = await insertOrder((id) => ({
+    id, number: `HN-${1000 + id}`, token: randomBytes(16).toString('hex'), createdAt: new Date().toISOString(), status,
+    customer: { firstName, lastName, phone, address }, lines,
+    shipping: { key: method.key, title: method.title, cost: method.cost, productsGrams: weight.products, packagingGrams: weight.packaging, totalGrams: weight.total },
+    subtotal, total: subtotal + method.cost, payment: {},
+  }));
   return { order };
 }

@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
+import { safe } from '@/lib/api';
 import { revalidatePath, revalidateTag } from 'next/cache';
 import { mutate, sanitize, uniqueSlug } from '@/lib/db';
 
-export async function POST(req: Request) {
+export const POST = safe(async (req: Request) => {
   const data = sanitize(await req.json().catch(() => null));
   if (typeof data === 'string') return NextResponse.json({ error: data }, { status: 400 });
   const product = await mutate((list) => {
@@ -11,4 +12,4 @@ export async function POST(req: Request) {
   });
   revalidateTag('products'); revalidatePath('/', 'layout');
   return NextResponse.json(product, { status: 201 });
-}
+}, { admin: true });
