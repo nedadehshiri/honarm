@@ -23,7 +23,8 @@
     "value": "عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-مروارید"
  },
  {
   "id": 71,
@@ -47,7 +48,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-کتیبه"
  },
  {
   "id": 76,
@@ -73,7 +75,8 @@
     "value": "1 شمع لیمو شیشه ای | 1 شمع لیمو"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "پک-شمع-لیمو"
  },
  {
   "id": 82,
@@ -96,7 +99,8 @@
     "value": "عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-پاییز-شیشه-ای"
  },
  {
   "id": 85,
@@ -119,7 +123,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-روبیک-گرد-کوچک"
  },
  {
   "id": 88,
@@ -142,7 +147,8 @@
     "value": "ساده | ژله ای"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-قلب-شیشه-ای"
  },
  {
   "id": 91,
@@ -165,7 +171,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-کاج"
  },
  {
   "id": 94,
@@ -189,7 +196,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-گل-شیشه-در-دار"
  },
  {
   "id": 98,
@@ -211,7 +219,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-گل-کد-01"
  },
  {
   "id": 100,
@@ -233,7 +242,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-قلمی-کد-01"
  },
  {
   "id": 102,
@@ -256,7 +266,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-کاکتوس-شیشه-ای"
  },
  {
   "id": 105,
@@ -279,7 +290,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-ساحل-شیشه-ای"
  },
  {
   "id": 108,
@@ -301,7 +313,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-وارمر-روبیک"
  },
  {
   "id": 110,
@@ -324,7 +337,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-برف"
  },
  {
   "id": 113,
@@ -346,7 +360,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-یلدا-مبارک"
  },
  {
   "id": 115,
@@ -368,7 +383,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-انار"
  },
  {
   "id": 118,
@@ -390,7 +406,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-ماه"
  },
  {
   "id": 119,
@@ -413,7 +430,8 @@
     "value": "ساده"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-کدو-شیشه-ای"
  },
  {
   "id": 158,
@@ -435,7 +453,8 @@
     "value": "سیمان | سیم , سنگ | سیم"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "مجسمه-تک-صورت"
  },
  {
   "id": 193,
@@ -457,7 +476,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-لیمو-شیشه-ای"
  },
  {
   "id": 194,
@@ -481,7 +501,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-روبیک-گل"
  },
  {
   "id": 195,
@@ -508,7 +529,8 @@
     "value": "1 شمع گل شیشه در دار | 2 قلمی | 1 گل | 1 گل تزیینی"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "پک-شمع-باربی"
  },
  {
   "id": 196,
@@ -530,7 +552,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-وارمر-قلب"
  },
  {
   "id": 197,
@@ -552,7 +575,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-گل-کد-02"
  },
  {
   "id": 198,
@@ -575,7 +599,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-گل-کد-03"
  },
  {
   "id": 200,
@@ -598,7 +623,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-بلوبری-کد-01"
  },
  {
   "id": 203,
@@ -623,7 +649,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-بلوبری-شیشه-ای-کد-02"
  },
  {
   "id": 209,
@@ -650,7 +677,8 @@
     "value": "1 سنجاب | 3 کدو کد 01 | 1 کدو کد 02 | 1 کذو کذ 03 | 2 فندق | 2 روح | 1 عدد قلمی"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "پک-هالووین"
  },
  {
   "id": 212,
@@ -675,7 +703,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-روح"
  },
  {
   "id": 217,
@@ -701,7 +730,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-خرس-کد-01"
  },
  {
   "id": 223,
@@ -727,7 +757,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-سنجاب"
  },
  {
   "id": 230,
@@ -750,7 +781,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-شیشه-ای-قهوه"
  },
  {
   "id": 233,
@@ -773,7 +805,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-شیشه-ای-پاییز"
  },
  {
   "id": 237,
@@ -797,7 +830,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-کدو-کد-01"
  },
  {
   "id": 241,
@@ -821,7 +855,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-لیمو"
  },
  {
   "id": 273,
@@ -844,7 +879,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-شیشه-ای-تمشک-سایز-1"
  },
  {
   "id": 276,
@@ -867,7 +903,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-شیشه-ای-کدو-تنبل-سایز-1"
  },
  {
   "id": 279,
@@ -890,7 +927,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-شیشه-ای-نارنگی-سایز-1"
  },
  {
   "id": 283,
@@ -913,7 +951,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-کدو-کد-02"
  },
  {
   "id": 286,
@@ -936,7 +975,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-کدو-کد-03"
  },
  {
   "id": 308,
@@ -982,7 +1022,8 @@
      "weight": 216
     }
    ]
-  }
+  },
+  "slug": "شمع-استوانه-ای"
  },
  {
   "id": 315,
@@ -1004,7 +1045,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-روبیک-بزرگ"
  },
  {
   "id": 318,
@@ -1026,7 +1068,8 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-استوانه-کد-۰۱"
  },
  {
   "id": 320,
@@ -1048,6 +1091,7 @@
     "value": "ساده | عطری"
    }
   ],
-  "variants": null
+  "variants": null,
+  "slug": "شمع-شیشهای-کریسمس"
  }
 ]

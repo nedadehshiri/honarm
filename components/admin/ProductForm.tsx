@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Product } from '@/lib/products';
+import { slugify, type Product } from '@/lib/products';
 
 // ارقام فارسی/عربی و جداکننده هزارگان را به عدد معمولی تبدیل می‌کند
 const num = (s: string) => {
@@ -15,7 +15,7 @@ export default function ProductForm({ product, categories }: { product?: Product
   const router = useRouter();
   const file = useRef<HTMLInputElement>(null);
   const [f, setF] = useState({
-    title: product?.title ?? '', category: product?.category ?? categories[0] ?? '',
+    title: product?.title ?? '', slug: product?.slug ?? '', category: product?.category ?? categories[0] ?? '',
     price: product?.price?.toString() ?? '', salePrice: product?.salePrice?.toString() ?? '',
     description: product?.description ?? '', inStock: product?.inStock ?? true, published: product?.published ?? true,
     weight: product?.weight?.toString() ?? '', colorEnabled: product?.colorEnabled ?? false,
@@ -70,6 +70,11 @@ export default function ProductForm({ product, categories }: { product?: Product
       </div>
 
       <label>نام محصول<input value={f.title} onChange={(e) => set('title', e.target.value)} required maxLength={200} /></label>
+
+      <label>آدرس صفحه محصول
+        <input dir="ltr" value={f.slug} onChange={(e) => set('slug', e.target.value)} placeholder={slugify(f.title) || 'به‌صورت خودکار از نام ساخته می‌شود'} style={{ textAlign: 'right' }} />
+        <small dir="ltr" style={{ textAlign: 'right' }}>honarm.ir/product/{f.slug || slugify(f.title) || '…'}{product ? ' — با تغییر این آدرس، لینک قبلی (مثلاً در ترب) از کار می‌افتد' : ''}</small>
+      </label>
 
       <div className="adm-two">
         <label>دسته‌بندی

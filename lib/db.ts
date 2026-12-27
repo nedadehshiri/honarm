@@ -2,7 +2,7 @@ import 'server-only';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { unstable_cache } from 'next/cache';
-import type { Product } from './products';
+import { slugify, type Product } from './products';
 
 const DATA = path.join(process.cwd(), 'data');
 const FILE = path.join(DATA, 'products.json');
@@ -79,7 +79,8 @@ export function sanitize(b: any): Omit<Product, 'id'> | string {
     if (new Set(options.map((o) => o.label)).size !== options.length) return 'نام گزینه‌ها نباید تکراری باشد.';
     if (options.length) variants = { name: vname || 'گزینه', options };
   }
-  return { title, category, price: variants ? null : price, salePrice: variants ? null : salePrice, images, description, inStock: b?.inStock !== false, published: b?.published !== false, weight, colorEnabled: !!b?.colorEnabled, attributes, variants };
+  const slug = slugify(String(b?.slug ?? '')) || slugify(title);
+  return { title, slug, category, price: variants ? null : price, salePrice: variants ? null : salePrice, images, description, inStock: b?.inStock !== false, published: b?.published !== false, weight, colorEnabled: !!b?.colorEnabled, attributes, variants };
 }
 
 // ---------- تنظیمات (رنگ‌ها و حمل‌ونقل) ----------
@@ -140,3 +141,13 @@ export function mutateOrders<T>(fn: (list: Order[]) => { list: Order[]; result: 
   return run;
 }
 export const findOrderByToken = async (token: string) => (await readOrders()).find((o) => o.token === token) ?? null;
+
+/** نامک یکتا: برای محصول جدید در صورت تکراری‌بودن عدد اضافه می‌شود */
+export function uniqueSlug(base: string, list: Product[], selfId?: number) {
+  const used = new Set(list.filter((p) => p.id !== selfId).map((p) => p.slug));
+  const root = base || 'product';
+  let s = root, n = 2;
+  while (used.has(s)) s = `${root}-${n++}`;
+  return s;
+}
+export const slugTaken = (slug: string, list: Product[], selfId?: number) => list.some((p) => p.id !== selfId && p.slug === slug);

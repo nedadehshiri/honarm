@@ -4,6 +4,7 @@ export type Variants = { name: string; options: VariantOption[] };
 
 export type Product = {
   id: number;
+  slug: string;              // آدرس صفحه: /product/<slug> (همان آدرس‌های سایت قبلی)
   title: string;
   category: string;
   price: number | null;      // تومان
@@ -46,4 +47,19 @@ export function categoriesOf(list: Product[]) {
   const used = new Set(list.map((p) => p.category));
   const ordered = [...DEFAULT_CATEGORIES.filter((c) => used.has(c)), ...[...used].filter((c) => !DEFAULT_CATEGORIES.includes(c))];
   return ['همه', ...ordered];
+}
+
+/** آدرس صفحه محصول؛ همان ساختار سایت وردپرسی قبلی: /product/نام-محصول */
+export const productHref = (p: Pick<Product, 'slug'>) => `/product/${encodeURIComponent(p.slug)}`;
+export const safeDecode = (v: string) => { try { return decodeURIComponent(v); } catch { return v; } };
+
+/** از متن، نامک می‌سازد: حرف فارسی/لاتین و عدد نگه داشته می‌شود و فاصله‌ها به - تبدیل می‌شوند */
+export function slugify(input: string) {
+  return input
+    .normalize('NFC').trim().toLowerCase()
+    .replace(/ي/g, 'ی').replace(/ك/g, 'ک')
+    .replace(/[\s_\u200c]+/g, '-')
+    .replace(/[^\p{L}\p{N}-]+/gu, '')
+    .replace(/-+/g, '-').replace(/^-|-$/g, '')
+    .slice(0, 120);
 }

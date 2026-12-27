@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
 import { useCart, useHydrated } from '@/lib/cart';
-import { toman, unitPrice, fa } from '@/lib/products';
+import { toman, unitPrice, fa, productHref } from '@/lib/products';
 import { useProducts, useSettings } from './ProductsContext';
 
 export default function CartDrawer() {
@@ -43,7 +43,7 @@ export default function CartDrawer() {
                     <motion.div layout key={l.key} className="it">
                       <div className="t" style={{ position: 'relative' }}><Image src={p.images[0]} alt="" fill sizes="64px" /></div>
                       <div>
-                        <Link href={`/product/${p.id}`} onClick={() => setOpen(false)} style={{ fontWeight: 600, fontSize: '.92rem', textDecoration: 'none' }}>{p.title}</Link>
+                        <Link href={productHref(p)} onClick={() => setOpen(false)} style={{ fontWeight: 600, fontSize: '.92rem', textDecoration: 'none' }}>{p.title}</Link>
                         {(l.color || l.variant) && (
                           <div className="itmeta">
                             {l.variant && <span>{l.variant}</span>}

@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { categoriesOf, fa, displayPrice, toman, type Product } from '@/lib/products';
+import { categoriesOf, fa, displayPrice, toman, type Product, productHref } from '@/lib/products';
 
 export default function AdminList({ products }: { products: Product[] }) {
   const router = useRouter();
@@ -53,7 +53,7 @@ export default function AdminList({ products }: { products: Product[] }) {
             </div>
             <div className="adm-acts">
               <Link href={`/admin/products/${p.id}`}>ویرایش</Link>
-              {p.published && <a href={`/product/${p.id}`} target="_blank" rel="noopener">مشاهده</a>}
+              {p.published && <a href={productHref(p)} target="_blank" rel="noopener">مشاهده</a>}
               <button onClick={() => remove(p)} className="danger">حذف</button>
             </div>
           </div>
