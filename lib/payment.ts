@@ -4,9 +4,10 @@ import type { Order } from './orders';
 /** zarinpal: درگاه واقعی  |  mock: درگاه آزمایشی داخلی برای تست (هرگز در سایت واقعی فعالش نکنید) */
 export function paymentMode(): 'zarinpal' | 'mock' | null {
   const forced = process.env.PAYMENT_MODE;
-  if (forced === 'mock') return 'mock';
+  // درگاه آزمایشی هرگز روی سایت واقعی Vercel فعال نمی‌شود (هرکس می‌توانست سفارش را «پرداخت‌شده» کند)
+  if (forced === 'mock' && process.env.VERCEL_ENV !== 'production') return 'mock';
   if (process.env.ZARINPAL_MERCHANT_ID) return 'zarinpal';
-  return process.env.NODE_ENV !== 'production' ? 'mock' : null;
+  return process.env.NODE_ENV !== 'production' && process.env.VERCEL_ENV !== 'production' ? 'mock' : null;
 }
 
 const host = () => (process.env.ZARINPAL_SANDBOX === 'true' ? 'https://sandbox.zarinpal.com' : 'https://payment.zarinpal.com');

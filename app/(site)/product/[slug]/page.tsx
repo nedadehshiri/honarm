@@ -66,7 +66,7 @@ export default async function ProductPage({ params }: Props) {
   };
   return (
     <section className="page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
       <div className="crumb"><Link href="/">خانه</Link> / <Link href="/shop">فروشگاه</Link> / {p.title}</div>
       <ProductView p={p} />
       {related.length > 0 && (

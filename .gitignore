@@ -1,3 +1,11 @@
 node_modules
 .next
 .env*.local
+.env
+
+# اطلاعات مشتری‌ها (نام، تلفن، آدرس) و فایل‌های آپلودی هرگز نباید در گیت‌هاب برود
+data/orders.json
+data/orders.json.tmp
+data/uploads/*
+!data/uploads/.gitkeep
+*.tmp

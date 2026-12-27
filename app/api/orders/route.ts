@@ -1,20 +1,12 @@
 import { NextResponse } from 'next/server';
 import { safe } from '@/lib/api';
+import { clientIp, hit } from '@/lib/rate-limit';
 import { createOrder } from '@/lib/order-service';
 import { getSettings, updateOrder } from '@/lib/db';
 import { originOf, requestPayment } from '@/lib/payment';
 
-// محدودیت ساده برای جلوگیری از ساخت انبوه سفارش (در حافظه)
-const hits = new Map<string, number[]>();
-function limited(ip: string) {
-  const now = Date.now(), recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
-  recent.push(now); hits.set(ip, recent);
-  return recent.length > 8;
-}
-
 export const POST = safe(async (req: Request) => {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local';
-  if (limited(ip)) return NextResponse.json({ error: 'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.' }, { status: 429 });
+  if ((await hit(`order:${clientIp(req)}`, 10 * 60)) > 10) return NextResponse.json({ error: 'تعداد درخواست‌ها زیاد است؛ کمی بعد دوباره تلاش کنید.' }, { status: 429 });
   // حالت «فقط ثبت سفارش»: بدون درگاه، سفارش مستقیم ثبت می‌شود و مشتری به صفحه خلاصه می‌رود
   const manual = (await getSettings()).payment.mode === 'manual';
   const res = await createOrder(await req.json().catch(() => null), manual ? 'placed' : 'pending');
