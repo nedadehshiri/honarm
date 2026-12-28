@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'motion/react';
@@ -16,6 +16,11 @@ export default function ProductView({ p }: { p: Product }) {
   const [color, setColor] = useState<string | null>(null);
   const [variant, setVariant] = useState<string | null>(p.variants?.options[0]?.label ?? null);
   const [colorErr, setColorErr] = useState(false);
+  // لینک گزینه‌ها (مثل ?variant=15 سانتی‌متر) گزینه را از قبل انتخاب می‌کند؛ ترب از این لینک‌ها استفاده می‌کند
+  useEffect(() => {
+    const v = new URLSearchParams(window.location.search).get('variant');
+    if (v && p.variants?.options.some((o) => o.label === v)) setVariant(v);
+  }, [p]);
   const add = useCart((s) => s.add);
   const setOpen = useCart((s) => s.setOpen);
   const price = unitPrice(p, variant);

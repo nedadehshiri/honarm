@@ -1,7 +1,8 @@
 /** @type {import('next').NextConfig} */
 
 // آدرس‌های سایت وردپرسی قبلی که ممکن است در ترب، گوگل یا لینک‌های دیگران مانده باشند
-const old = (source, destination) => ({ source, destination, permanent: true });
+// {/}? یعنی هم با اسلش آخر و هم بدون آن
+const old = (source, destination) => ({ source: source + '{/}?', destination, permanent: true });
 
 // هدرهای امنیتی. CSP فقط در production فعال است (حالت توسعه به eval نیاز دارد).
 const csp = [
@@ -34,11 +35,24 @@ const privateHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
+  // ریدایرکت خودکار اسلش آخر خاموش است؛ middleware هر دو شکل آدرس را مستقیم جواب می‌دهد
+  skipTrailingSlashRedirect: true,
+  async rewrites() {
+    return [
+      // آدرسی که ترب برای دریافت فهرست محصولات ووکامرس صدا می‌زند (افزونه رسمی ترب)
+      { source: '/wp-json/wcpe/v1/products', destination: '/api/torob/products' },
+      // نقشه‌های سایت قدیمی وردپرس بدون ریدایرکت همان نقشه جدید را می‌دهند
+      { source: '/favicon.ico', destination: '/icon.png' },
+      { source: '/wp-sitemap.xml', destination: '/sitemap.xml' },
+      { source: '/sitemap_index.xml', destination: '/sitemap.xml' },
+      { source: '/product-sitemap.xml', destination: '/sitemap.xml' },
+    ];
+  },
   async headers() {
     return [
       { source: '/:path*', headers: baseHeaders },
       { source: '/order/:path*', headers: privateHeaders },
-      { source: '/checkout', headers: privateHeaders },
+      { source: '/checkout{/}?', headers: privateHeaders },
       { source: '/admin/:path*', headers: privateHeaders },
       { source: '/api/:path*', headers: [{ key: 'Cache-Control', value: 'no-store, max-age=0' }] },
     ];
@@ -58,9 +72,6 @@ const nextConfig = {
       old('/thank-you', '/'),
       old('/blog', '/'),
       old('/feed', '/'),
-      old('/wp-sitemap.xml', '/sitemap.xml'),
-      old('/sitemap_index.xml', '/sitemap.xml'),
-      old('/product-sitemap.xml', '/sitemap.xml'),
       // لینک کوتاه وردپرس: /?p=64 یا /?post_type=product&p=64
       { source: '/', has: [{ type: 'query', key: 'p', value: '(?<pid>\\d+)' }], destination: '/product/:pid', permanent: true },
     ];

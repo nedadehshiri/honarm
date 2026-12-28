@@ -109,7 +109,8 @@ export function sanitize(b: any): Omit<Product, 'id'> | string {
       const label = String(o?.label ?? '').trim().slice(0, 60), vp = int(o?.price), vw = int(o?.weight);
       if (!label) continue;
       if (vp == null || Number.isNaN(vp) || Number.isNaN(vw)) return `قیمت و وزن گزینه «${label}» باید عدد باشد.`;
-      options.push({ label, price: vp, weight: vw });
+      const oid = Number(o?.id);
+      options.push({ ...(Number.isInteger(oid) && oid > 0 ? { id: oid } : {}), label, price: vp, weight: vw });
     }
     if (new Set(options.map((o) => o.label)).size !== options.length) return 'نام گزینه‌ها نباید تکراری باشد.';
     if (options.length) variants = { name: vname || 'گزینه', options };

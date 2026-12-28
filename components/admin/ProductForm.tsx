@@ -22,8 +22,8 @@ export default function ProductForm({ product, categories }: { product?: Product
   });
   const [attrs, setAttrs] = useState<{ name: string; value: string }[]>(product?.attributes ?? []);
   const [vname, setVname] = useState(product?.variants?.name ?? 'سایز');
-  const [vopts, setVopts] = useState<{ label: string; price: string; weight: string }[]>(
-    (product?.variants?.options ?? []).map((o) => ({ label: o.label, price: String(o.price), weight: o.weight?.toString() ?? '' }))
+  const [vopts, setVopts] = useState<{ id?: number; label: string; price: string; weight: string }[]>(
+    (product?.variants?.options ?? []).map((o) => ({ id: o.id, label: o.label, price: String(o.price), weight: o.weight?.toString() ?? '' }))
   );
   const [images, setImages] = useState<string[]>(product?.images ?? []);
   const [err, setErr] = useState('');
@@ -49,7 +49,7 @@ export default function ProductForm({ product, categories }: { product?: Product
     setBusy(true); setErr('');
     const body = {
       ...f, price: num(f.price), salePrice: num(f.salePrice), weight: num(f.weight), images, attributes: attrs,
-      variants: vopts.length ? { name: vname, options: vopts.map((o) => ({ label: o.label, price: num(o.price), weight: num(o.weight) })) } : null,
+      variants: vopts.length ? { name: vname, options: vopts.map((o) => ({ id: o.id, label: o.label, price: num(o.price), weight: num(o.weight) })) } : null,
     };
     const r = await fetch(product ? `/api/admin/products/${product.id}` : '/api/admin/products', { method: product ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     if (r.ok) { router.push('/admin'); router.refresh(); return; }

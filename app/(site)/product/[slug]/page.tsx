@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import ProductView from '@/components/ProductView';
 import ProductCard from '@/components/ProductCard';
 import { getPublished } from '@/lib/db';
-import { displayPrice, productHref, safeDecode, type Product } from '@/lib/products';
+import { displayPrice, productHref, productPublicPath, safeDecode, type Product } from '@/lib/products';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -34,8 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: p.title,
     description: desc,
-    alternates: { canonical: productHref(p) },
-    openGraph: { title: p.title, description: desc, type: 'website', url: productHref(p), images: p.images[0] ? [{ url: p.images[0] }] : [] },
+    alternates: { canonical: productPublicPath(p) },
+    openGraph: { title: p.title, description: desc, type: 'website', url: productPublicPath(p), images: p.images[0] ? [{ url: p.images[0] }] : [] },
     other: {
       ...(price != null && { 'product:price:amount': String(rial(price)), 'product:price:currency': 'IRR' }),
       'product:availability': p.inStock ? 'instock' : 'out of stock',
@@ -51,7 +51,7 @@ export default async function ProductPage({ params }: Props) {
   const related = products.filter((x) => x.category === p.category && x.id !== p.id).slice(0, 4);
   const price = displayPrice(p);
   const origin = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://honarm.ir').replace(/\/$/, '');
-  const url = origin + productHref(p);
+  const url = origin + productPublicPath(p);
   const availability = p.inStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock';
   const ld = {
     '@context': 'https://schema.org', '@type': 'Product', '@id': url, name: p.title, sku: String(p.id), productID: String(p.id), url,

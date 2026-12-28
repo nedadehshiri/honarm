@@ -1,5 +1,5 @@
 export type Attribute = { name: string; value: string };           // value: گزینه‌ها با « | » جدا می‌شوند
-export type VariantOption = { label: string; price: number; weight: number | null };
+export type VariantOption = { id?: number; label: string; price: number; weight: number | null };
 export type Variants = { name: string; options: VariantOption[] };
 
 export type Product = {
@@ -51,6 +51,8 @@ export function categoriesOf(list: Product[]) {
 
 /** آدرس صفحه محصول؛ همان ساختار سایت وردپرسی قبلی: /product/نام-محصول */
 export const productHref = (p: Pick<Product, 'slug'>) => `/product/${encodeURIComponent(p.slug)}`;
+/** آدرس عمومی صفحه محصول با اسلش آخر، دقیقاً مثل سایت وردپرسی قبلی (همین آدرس در ترب ثبت شده) */
+export const productPublicPath = (p: Pick<Product, 'slug'>) => `${productHref(p)}/`;
 export const safeDecode = (v: string) => { try { return decodeURIComponent(v); } catch { return v; } };
 
 /** از متن، نامک می‌سازد: حرف فارسی/لاتین و عدد نگه داشته می‌شود و فاصله‌ها به - تبدیل می‌شوند */
